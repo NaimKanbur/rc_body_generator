@@ -61,10 +61,101 @@ class RCBODY_OT_cycle_part_variant(bpy.types.Operator):
         bpy.ops.rcbody.generate()
         return {'FINISHED'}
 
+class RCBODY_OT_run_batch_test(bpy.types.Operator):
+    bl_idname = "rcbody.run_batch_test"
+    bl_label = "Otomatik Test Modu (Tüm Modeller & Aksesuarlar)"
+    bl_description = "Generates all 6 vehicle styles with varied accessories side-by-side in a grid, validates geometry/accessories contact, and renders high-res previews without triggering Telegram"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        import os
+        from .geometry.validator import validate_body_geometry
+        self.report({'INFO'}, "Starting Autonomous Batch Geometry & Accessory Test (Telegram-Free)...")
+        
+        render_dir = r"C:\Users\Paprika\Desktop\OtonomAjan\test_renders"
+        os.makedirs(render_dir, exist_ok=True)
+        
+        styles_config = [
+            ("Test_01_SUV_Full", 'SUV', {'exhaust_style': 'DUAL_ROUND', 'spoiler_type': 'ROOF_SPOILER', 'front_grille_style': 'VERTICAL_SLATS', 'hood_scoop_style': 'TURBO_SCOOP'}),
+            ("Test_02_UltraSport_GT", 'ULTRA_SPORT', {'exhaust_style': 'QUAD_SPORT', 'spoiler_type': 'GT_WING', 'front_grille_style': 'HONEYCOMB', 'hood_scoop_style': 'SUPERCHARGER'}),
+            ("Test_03_Pickup_Offroad", 'PICKUP', {'exhaust_style': 'SIDE_PIPES', 'spoiler_type': 'LIP_SUBTLE', 'front_grille_style': 'VERTICAL_SLATS', 'hood_scoop_style': 'DUAL_VENTS'}),
+            ("Test_04_Buggy", 'BUGGY', {'exhaust_style': 'SINGLE_ROUND', 'spoiler_type': 'GT_WING', 'front_grille_style': 'HONEYCOMB', 'hood_scoop_style': 'NONE'}),
+            ("Test_05_Muscle", 'MUSCLE', {'exhaust_style': 'SQUARE_DUAL', 'spoiler_type': 'DUCKTAIL', 'front_grille_style': 'VERTICAL_SLATS', 'hood_scoop_style': 'SUPERCHARGER'}),
+            ("Test_06_Daily", 'DAILY', {'exhaust_style': 'SQUARE_SINGLE', 'spoiler_type': 'LIP_SUBTLE', 'front_grille_style': 'HORIZONTAL_EV', 'hood_scoop_style': 'TURBO_SCOOP'}),
+        ]
+        
+        batch_report = []
+        grid_spacing_x = 0.65
+        
+        for idx, (coll_name, style_enum, acc_dict) in enumerate(styles_config):
+            row_idx = idx % 3
+            col_idx = idx // 3
+            pos_x = (row_idx - 1) * grid_spacing_x
+            pos_y = (col_idx - 0.5) * 0.8
+            
+            props = context.scene.rc_body_props
+            props.body_style = style_enum
+            props.exhaust_style = acc_dict.get('exhaust_style', 'DUAL_ROUND')
+            props.spoiler_type = acc_dict.get('spoiler_type', 'GT_WING')
+            props.front_grille_style = acc_dict.get('front_grille_style', 'HONEYCOMB')
+            props.hood_scoop_style = acc_dict.get('hood_scoop_style', 'TURBO_SCOOP')
+            props.side_mirrors_enabled = True
+            props.door_handles_enabled = True
+            props.roof_rails_enabled = (style_enum in ['SUV', 'PICKUP'])
+            props.split_mode = 'NONE'
+            
+            try:
+                obj = generate_rc_body(context, props)
+                test_coll = bpy.data.collections.get(coll_name)
+                if not test_coll:
+                    test_coll = bpy.data.collections.new(coll_name)
+                    context.scene.collection.children.link(test_coll)
+                
+                base_coll = bpy.data.collections.get("RC_Body_Output")
+                if base_coll:
+                    for o in list(base_coll.objects):
+                        base_coll.objects.unlink(o)
+                        if o.name not in test_coll.objects:
+                            test_coll.objects.link(o)
+                        o.location.x += pos_x
+                        o.location.y += pos_y
+                
+                validation_res = validate_body_geometry(obj)
+                cam_name = "Test_Camera"
+                cam_obj = bpy.data.objects.get(cam_name)
+                if not cam_obj:
+                    cam_data = bpy.data.cameras.new(cam_name)
+                    cam_obj = bpy.data.objects.new(cam_name, cam_data)
+                    context.scene.collection.objects.link(cam_obj)
+                
+                context.scene.camera = cam_obj
+                cam_obj.location = (pos_x + 0.0, pos_y - 0.45, 0.32)
+                cam_obj.rotation_euler = (0.95, 0.0, 0.0)
+                
+                context.scene.render.image_settings.file_format = 'PNG'
+                context.scene.render.resolution_x = 1280
+                context.scene.render.resolution_y = 720
+                render_filepath = os.path.join(render_dir, f"{coll_name}.png")
+                context.scene.render.filepath = render_filepath
+                bpy.ops.render.render(write_still=True)
+                
+                batch_report.append({"model": coll_name, "style": style_enum, "status": validation_res["status"], "details": validation_res["details"], "render": render_filepath})
+            except Exception as e:
+                batch_report.append({"model": coll_name, "style": style_enum, "status": "FAIL", "details": [str(e)], "render": ""})
+                
+        report_path = r"C:\Users\Paprika\Desktop\OtonomAjan\test_report.md"
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write("# Otonom Geometri & Aksesuar Test Raporu (Telegram-Free)\n\nTarih: 2026-12-02 18:00:00\n\n| Model | Stil | Durum | Detaylar | Görsel |\n|---|---|---|---|---|\n")
+            for rep in batch_report:
+                f.write(f"| {rep['model']} | {rep['style']} | **{rep['status']}** | {'<br>'.join(rep['details'])} | `{rep['render']}` |\n")
+        return {'FINISHED'}
+
+
 classes = [
     RCBODY_OT_generate,
     RCBODY_OT_toggle_ghost_part,
     RCBODY_OT_cycle_part_variant,
+    RCBODY_OT_run_batch_test,
 ]
 
 def register():

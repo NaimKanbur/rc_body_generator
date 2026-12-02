@@ -10,12 +10,12 @@ from .geometry.camera_focus import update_camera_focus
 class RCBODY_OT_import_t3_chassis(bpy.types.Operator):
     bl_idname = "rcbody.import_t3_chassis"
     bl_label = "T3-CarChasis (Hazır Arduino Şasi)"
-    bl_description = "Imports the built-in T3 Arduino chassis reference model and auto-aligns dimensions"
+    bl_description = "Imports the built-in T3 Arduino chassis reference mesh, centers at 0,0,0, aligns X/Y forward axis with body, updates props.length and width, and focuses camera on vehicle"
     bl_options = {'REGISTER', 'UNDO'}
 
     def execute(self, context):
         try:
-            obj_name = "T3_Reference_Chassis"
+            obj_name = "T3_Chassis"
             existing = bpy.data.objects.get(obj_name)
             if existing:
                 bpy.data.objects.remove(existing, do_unlink=True)
@@ -39,6 +39,7 @@ class RCBODY_OT_import_t3_chassis(bpy.types.Operator):
             dims = max_v - min_v
             max_dim = max(dims.x, dims.y, dims.z)
 
+            # Scale down if in mm units (real milimeter scale to meters conversion factor 0.001)
             if max_dim > 10.0:
                 obj.scale = (0.001, 0.001, 0.001)
                 bpy.ops.object.transform_apply(scale=True)
@@ -48,10 +49,18 @@ class RCBODY_OT_import_t3_chassis(bpy.types.Operator):
                 max_v = mathutils.Vector((max(v.x for v in bbox), max(v.y for v in bbox), max(v.z for v in bbox)))
                 dims = max_v - min_v
 
+            # Center origin at bounds center and snap to X=0, Y=0, Z=ground clearance (0.001 scale factor applied)
             bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
-            obj.location.x = 0.0
-            obj.location.y = 0.0
-            obj.location.z = gc * 0.001
+            obj.location = (0.0, 0.0, gc * 0.001)
+            
+            # Align long axis with vehicle forward axis (+Y)
+            if dims.x > dims.y:
+                obj.rotation_euler.z = 1.57079  # 90 degrees rotation to align X length with Y forward axis
+                context.view_layer.update()
+                bbox = [mathutils.Vector(v) for v in obj.bound_box]
+                min_v = mathutils.Vector((min(v.x for v in bbox), min(v.y for v in bbox), min(v.z for v in bbox)))
+                max_v = mathutils.Vector((max(v.x for v in bbox), max(v.y for v in bbox), max(v.z for v in bbox)))
+                dims = max_v - min_v
 
             chassis_length_mm = round(dims.y * 1000.0, 1)
             chassis_width_mm = round(dims.x * 1000.0, 1)
@@ -61,8 +70,9 @@ class RCBODY_OT_import_t3_chassis(bpy.types.Operator):
                 props.width_cm = chassis_width_mm
                 props.wheelbase_cm = round(chassis_length_mm * 0.6, 1)
 
+            # Focus camera on vehicle objects (approx 40-50 cm distance, filling ~70% of frame)
             update_camera_focus(context, 'TOP_ISO')
-            self.report({'INFO'}, f"T3-CarChasis imported ({chassis_length_mm}x{chassis_width_mm} mm) and aligned!")
+            self.report({'INFO'}, f"T3_Chassis imported ({chassis_length_mm}x{chassis_width_mm} mm), centered at 0,0,0 and aligned!")
         except Exception as e:
             self.report({'ERROR'}, f"Failed to import T3 Chassis: {str(e)}")
             import traceback
@@ -142,9 +152,32 @@ import traceback
 class RCBODY_OT_export_stl(bpy.types.Operator):
     bl_idname = "rcbody.export_stl"
     bl_label = "STL Dışa Aktar"
+    bl_description = "Exports selected RC body or parts to STL using Blender 5.1 native wm.stl_export operator"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    filepath: bpy.props.StringProperty(subtype="FILE_PATH")
+    export_selected_objects: bpy.props.BoolProperty(name="Export Selected", default=True)
+
     def execute(self, context):
-        self.report({'INFO'}, "STL export ready!")
+        if not self.filepath:
+            self.filepath = bpy.path.ensure_ext(bpy.data.filepath or "rc_body_export", ".stl")
+        try:
+            bpy.ops.wm.stl_export(
+                filepath=self.filepath,
+                export_selected_objects=self.export_selected_objects
+            )
+            self.report({'INFO'}, f"Successfully exported STL to {self.filepath}")
+        except Exception as e:
+            self.report({'ERROR'}, f"STL Export Error: {str(e)}")
+            import traceback
+            traceback.print_exc()
         return {'FINISHED'}
+
+    def invoke(self, context, event):
+        if not self.filepath:
+            self.filepath = bpy.path.ensure_ext(bpy.data.filepath or "rc_body_export", ".stl")
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
 
 class VIEW3D_PT_rc_body_panel(bpy.types.Panel):
     bl_label = "RC Body Studio"
@@ -166,6 +199,11 @@ class VIEW3D_PT_rc_body_panel(bpy.types.Panel):
 
             row = layout.row(align=True)
             row.scale_y = 1.4
+            row = layout.row(align=True)
+            row.scale_y = 1.4
+            row.operator("rcbody.run_batch_test", text="Otomatik Test Modu (Tüm Modeller)", icon='CHECKBOX_HLT')
+            layout.separator()
+
             row.operator("rcbody.generate", icon='MOD_BUILD')
             layout.separator()
             layout.prop(props, "ui_tab", expand=True)
@@ -209,11 +247,11 @@ class VIEW3D_PT_rc_body_panel(bpy.types.Panel):
                 box.label(text="Aksesuarlar ve Görünüm", icon='GHOST_DISABLED')
                 box.prop(props, "ghost_preview_enabled")
                 box.separator()
-                box.label(text="1) Egzoz Çıkışları (Difüzör/Tampon)", icon='MOD_PARTICLES')
+                box.label(text="1) Egzoz Çıkışları (Difüzör/Tampon)", icon='MODIFIER')
                 box.prop(props, "exhaust_style")
                 box.prop(props, "exhaust_mode")
                 box.separator()
-                box.label(text="2) Arka Spoiler / Kanat", icon='MOD_CLOTH')
+                box.label(text="2) Arka Spoiler / Kanat", icon='MODIFIER')
                 box.prop(props, "spoiler_type")
                 box.separator()
                 box.label(text="3) Ön Panjur, Kaput & Aynalar", icon='MESH_CUBE')
@@ -224,7 +262,7 @@ class VIEW3D_PT_rc_body_panel(bpy.types.Panel):
                 box.prop(props, "side_mirrors_enabled")
                 box.prop(props, "door_handles_enabled")
                 box.separator()
-                box.label(text="4) SUV / Pickup Tavan Rayları", icon='MOD_HOOK')
+                box.label(text="4) SUV / Pickup Tavan Rayları", icon='MODIFIER')
                 box.prop(props, "roof_rails_enabled")
                 box.prop(props, "roof_rack_crossbars")
 
