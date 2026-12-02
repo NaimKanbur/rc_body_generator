@@ -16,3 +16,12 @@ Sıkı kod doğrulaması ve Visual QA onayından geçti.
 ```text
 Sıkı kod doğrulaması ve Visual QA onayından geçti.
 ```
+
+
+## [2026-12-02 15:21:46] Görev: Pickup Truck Kasa ve Kabin Ayrımı
+- **Durum:** TAMAMLANDI
+- **Model:** gemini-3.5-flash-lite (API Key #1)
+- **Detay:**
+```text
+Sıkı kod doğrulaması ve Visual QA onayından geçti.
+```
