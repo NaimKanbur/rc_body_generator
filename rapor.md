@@ -1,0 +1,9 @@
+
+
+## [2026-12-02 15:20:08] Görev: SUV & Off-Road Gövde Oranları ve Detay İyileştirmesi
+- **Durum:** TAMAMLANDI
+- **Model:** gemini-3.5-flash-lite (API Key #0)
+- **Detay:**
+```text
+Sıkı kod doğrulaması ve Visual QA onayından geçti.
+```
