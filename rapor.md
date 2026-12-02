@@ -7,3 +7,12 @@
 ```text
 Sıkı kod doğrulaması ve Visual QA onayından geçti.
 ```
+
+
+## [2026-12-02 15:20:46] Görev: Ultra Sport / Coupe Aerodinamik Formu
+- **Durum:** TAMAMLANDI
+- **Model:** gemini-3.5-flash-lite (API Key #3)
+- **Detay:**
+```text
+Sıkı kod doğrulaması ve Visual QA onayından geçti.
+```
