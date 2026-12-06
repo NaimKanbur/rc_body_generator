@@ -97,3 +97,21 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-06 22:22:56] Görev: Görev 4 - Stil Bazlı Oran ve Detay Ayrıştırması
+- **Durum:** ONAYLANDI & KİLİTLENDİ
+- **Model:** gemini-3.1-flash-lite (API Key #0)
+- **Detay:**
+```text
+batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
+```
+
+
+## [2026-12-06 22:25:58] Görev: Görev 4 - Stil Bazlı Oran ve Detay Ayrıştırması
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.1-flash-lite (API Key #3)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```

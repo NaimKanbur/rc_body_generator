@@ -47,7 +47,10 @@ def render_test_case(filename, body_func):
         if obj.type == 'MESH':
             mat = bpy.data.materials.new(name="BodyMat")
             mat.use_nodes = True
-            mat.node_tree.nodes["Principled BSDF"].inputs[0].default_value = (0.8, 0.2, 0.2, 1)
+            # Principled BSDF'in doğru düğümünü bul
+            bsdf = mat.node_tree.nodes.get("Principled BSDF")
+            if bsdf:
+                bsdf.inputs[0].default_value = (0.8, 0.2, 0.2, 1)
             obj.data.materials.append(mat)
             
     # Render

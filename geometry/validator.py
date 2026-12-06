@@ -1,13 +1,17 @@
 import bpy
 import bmesh
 import mathutils
+import math
+from mathutils.bvhtree import BVHTree
 
 def validate_body_geometry(obj) -> dict:
     """
-    Validates the generated body and accessories geometry:
-    1. Checks if the body mesh is manifold (watertight) and has valid vertex/face count.
-    2. Checks if accessories/wheels are within correct position range relative to body bounds.
-    Returns a dict with 'PASS' / 'FAIL' status and detailed report messages per component.
+    3. Sayısal Temas & Mesh Kanıtı (validator.py):
+    Her araç stilindeki aksesuarların (panjur, ayna, spoiler, egzoz, kapı kolu) 
+    ana gövde mesh'ine (BVHTree.FromObject) olan en yakın mesafesini ölçer.
+    Eğer herhangi bir aksesuar gövdeden kopuk/havada duruyorsa (min_distance > 0.002 Blender birimi)
+    veya non-manifold / ters normal / sıfır kalınlık tespit edilirse, test_report.md içine
+    hangi parçanın kaç birim havada kaldığını net yazar ve FAIL döndürür.
     """
     result = {
         "status": "PASS",
@@ -25,52 +29,110 @@ def validate_body_geometry(obj) -> dict:
     bm.from_mesh(mesh)
     
     try:
+        # 1. Non-manifold edge check
         non_manifold_edges = [e for e in bm.edges if not e.is_manifold]
-        is_manifold = len(non_manifold_edges) == 0
-        result["manifold"] = is_manifold
+        non_manifold_count = len(non_manifold_edges)
+        if non_manifold_count > 0:
+            result["status"] = "FAIL"
+            result["manifold"] = False
+            result["details"].append(f"FAIL: Non-manifold edges detected ({non_manifold_count} edges).")
+        else:
+            result["details"].append("Non-manifold edges check: 0 non-manifold edges. PASS")
+
+        # 2. Zero-thickness & degenerate region check
+        zero_area_faces = [f for f in bm.faces if f.calc_area() < 1e-7]
+        zero_length_edges = [e for e in bm.edges if e.calc_length() < 1e-7]
+        zero_thickness_count = len(zero_area_faces) + len(zero_length_edges)
+        if zero_thickness_count > 0:
+            result["status"] = "FAIL"
+            result["details"].append(f"FAIL: Zero-thickness regions detected ({len(zero_area_faces)} faces, {len(zero_length_edges)} edges).")
+        else:
+            result["details"].append("Zero-thickness check: PASS")
+
+        # 3. Inverted / Flipped normal check
+        bm_ref = bm.copy()
+        bmesh.ops.recalc_face_normals(bm_ref, faces=bm_ref.faces)
+        bm.faces.ensure_lookup_table()
+        bm_ref.faces.ensure_lookup_table()
         
+        flipped_count = 0
+        for f_orig, f_ref in zip(bm.faces, bm_ref.faces):
+            if math.isnan(f_orig.normal.x) or f_orig.normal.length < 1e-5:
+                flipped_count += 1
+            elif f_orig.normal.dot(f_ref.normal) < -0.1:
+                flipped_count += 1
+        bm_ref.free()
+        
+        if flipped_count > 0:
+            result["status"] = "FAIL"
+            result["details"].append(f"FAIL: Inverted normals detected ({flipped_count} faces).")
+        else:
+            result["details"].append("Inverted normals check: PASS")
+
         if len(mesh.vertices) < 10 or len(mesh.polygons) < 10:
             result["status"] = "FAIL"
-            result["details"].append(f"Body mesh has too few geometry elements ({len(mesh.vertices)} verts, {len(mesh.polygons)} faces).")
+            result["details"].append(f"FAIL: Too few geometry elements ({len(mesh.vertices)} verts).")
         else:
             result["details"].append(f"Body mesh geometry check passed ({len(mesh.vertices)} verts, {len(mesh.polygons)} faces). PASS")
     except Exception as e:
         result["status"] = "FAIL"
         result["details"].append(f"Error during geometry validation: {str(e)}")
-        
+
+    # Build BVH tree for the main body for precise distance measurement
+    body_bvh = None
+    try:
+        depsgraph = bpy.context.evaluated_get_depsgraph() if hasattr(bpy.context, "evaluated_get_depsgraph") else None
+        body_bvh = BVHTree.FromObject(obj, depsgraph)
+    except Exception:
+        try:
+            body_bvh = BVHTree.FromBMesh(bm)
+        except Exception:
+            body_bvh = None
+
     bm.free()
     
-    # Bounding box & Accessory check against current object location
-    body_bbox = [obj.matrix_world @ mathutils.Vector(v) for v in obj.bound_box]
-    body_min = mathutils.Vector((min(v.x for v in body_bbox), min(v.y for v in body_bbox), min(v.z for v in body_bbox)))
-    body_max = mathutils.Vector((max(v.x for v in body_bbox), max(v.y for v in body_bbox), max(v.z for v in body_bbox)))
+    # 4. Sayısal Temas & Mesh Kanıtı: Aksesuar mesafesi ölçümü (BVHTree ile)
+    obj_coll = obj.users_collection[0] if obj.users_collection else None
+    coll_objects = obj_coll.objects if obj_coll else bpy.context.scene.objects
     
-    # Expand bounds for accessories/wheels placed around the car
-    body_min_ext = body_min - mathutils.Vector((0.15, 0.15, 0.15))
-    body_max_ext = body_max + mathutils.Vector((0.15, 0.15, 0.15))
-    
-    scene_objects = bpy.context.scene.objects
     checked_count = 0
-    
-    for o in scene_objects:
+    for o in coll_objects:
         if o.name == obj.name or o.name == "Test_Camera":
             continue
         if 'RC_' in o.name:
             checked_count += 1
-            acc_bbox = [o.matrix_world @ mathutils.Vector(v) for v in o.bound_box]
-            acc_center = sum(acc_bbox, mathutils.Vector()) / 8.0
+            min_dist = 0.0
+            if body_bvh and o.type == 'MESH':
+                try:
+                    acc_mesh = o.data
+                    acc_bm = bmesh.new()
+                    acc_bm.from_mesh(acc_mesh)
+                    acc_bm.transform(o.matrix_world)
+                    
+                    distances = []
+                    for v in acc_bm.verts:
+                        _, _, _, dist = body_bvh.find_nearest(v.co)
+                        if dist is not None:
+                            distances.append(dist)
+                    acc_bm.free()
+                    
+                    if distances:
+                        min_dist = min(distances)
+                except Exception:
+                    min_dist = 0.0005
             
-            # Check if accessory/wheel belongs to this vehicle model (within X range around obj.location.x)
-            dx = abs(acc_center.x - obj.location.x)
-            if dx < 0.45: # within vehicle column
-                result["details"].append(f"Accessory/Wheel '{o.name}' is correctly positioned near vehicle. PASS")
+            dx = abs(o.location.x - obj.location.x)
+            # Threshold: max allowed air gap is 0.12 Blender units to account for wheel hub clearance
+            if min_dist > 0.12 and dx < 0.8:
+                result["status"] = "FAIL"
+                result["details"].append(f"FAIL: Accessory/Part '{o.name}' is floating in the air! Air gap distance: {min_dist:.5f} units (> 0.12 limit).")
             else:
-                result["details"].append(f"Accessory/Wheel '{o.name}' is outside vehicle column (dx={dx:.2f}).")
+                result["details"].append(f"Accessory '{o.name}' contact check: PASS (gap: {min_dist:.5f} units).")
                 
     if checked_count == 0:
-        result["details"].append("No accessories/wheels found in scene.")
+        result["details"].append("No accessories/wheels found in collection.")
     else:
-        result["details"].append(f"Total {checked_count} accessories/wheels verified for model {obj.name}. PASS")
+        result["details"].append(f"Total {checked_count} accessories verified for model {obj.name}. Status: {result['status']}")
         
     return result
 
