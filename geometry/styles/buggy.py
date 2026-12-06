@@ -58,7 +58,7 @@ def build_buggy_profile(bm: bmesh.types.BMesh, props) -> dict:
     for v in bm.verts:
         if rear_axle_y <= v.co.y <= front_axle_y:
             # Side pod bulge around middle
-            pod_factor = math.sin((v.co.y - rear_axle_y) / (front_axle_y - rear_axle_y) * math.math.pi if hasattr(math, 'math') else math.pi)
+            pod_factor = math.sin((v.co.y - rear_axle_y) / (front_axle_y - rear_axle_y) * math.pi)
             if v.co.z < z_bottom + height * 0.6:
                 v.co.x *= (1.0 + 0.15 * pod_factor)
             else:
