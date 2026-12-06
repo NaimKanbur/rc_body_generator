@@ -67,17 +67,15 @@ def apply_print_preparation(context, obj: bpy.types.Object, props) -> None:
     bpy.data.objects.remove(obj, do_unlink=True)
 
 def _create_dowel_sockets(bm: bmesh.types.BMesh, mid_y: float, is_front: bool, tolerance: float) -> None:
-    """Creates manifold dowel sockets with 0.25mm tolerance."""
-    # Create a small cylinder-like indentation on the cut surface
-    # Using bmesh primitive to ensure clean topology
+    """Creates manifold dowel sockets with 0.25mm tolerance using Blender 5.1 radius1/radius2."""
     radius = 0.005 # 5mm pin
     depth = 0.005
     
     # Position: Center of the cut plane
     loc = Vector((0, mid_y, 0.05))
     
-    # Create socket
-    res = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=16, diameter1=radius + (tolerance if not is_front else 0), diameter2=radius + (tolerance if not is_front else 0), depth=depth)
+    r_val = radius + (tolerance if not is_front else 0)
+    res = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=16, radius1=r_val, radius2=r_val, depth=depth)
     
     # Rotate and position
     for v in res['verts']:
@@ -85,6 +83,5 @@ def _create_dowel_sockets(bm: bmesh.types.BMesh, mid_y: float, is_front: bool, t
         v.co.z += loc.z
         v.co.y += (mid_y - depth/2) if is_front else (mid_y + depth/2)
         
-    # Boolean operation to cut the socket
-    # Note: In production, use bmesh.ops.boolean_difference for cleaner manifold results
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+

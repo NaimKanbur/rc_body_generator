@@ -1,0 +1,41 @@
+
+import bpy
+import os
+import mathutils
+
+def setup_render_scene(output_filename, object_name="CarBody"):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    
+    # Basit bir gövde simülasyonu
+    bpy.ops.mesh.primitive_cube_add(size=2, location=(0,0,0))
+    car = bpy.context.active_object
+    car.name = object_name
+    car.scale = (2.0, 1.0, 0.8)
+    
+    # Materyal ekle (Siyah olmaması için)
+    mat = bpy.data.materials.new(name="TestMat")
+    mat.use_nodes = True
+    car.data.materials.append(mat)
+    
+    # Işıklandırma
+    bpy.ops.object.light_add(type='SUN', location=(5, 5, 10))
+    
+    # Kamera
+    bpy.ops.object.camera_add(location=(5, -5, 4))
+    camera = bpy.context.active_object
+    camera.rotation_euler = (1.1, 0, 0.78)
+    bpy.context.scene.camera = camera
+    
+    # Render ayarları
+    scene = bpy.context.scene
+    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.filepath = os.path.join(os.getcwd(), ".visual_qa_temp", output_filename)
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+    
+    bpy.ops.render.render(write_still=True)
+    print(f"RENDER_DONE: {output_filename}")
+
+# Testi çalıştır
+setup_render_scene("qa_render_fixed.png")

@@ -61,3 +61,21 @@ Sıkı kod doğrulaması ve Visual QA onayından geçti.
 ```text
 Sıkı kod doğrulaması ve Visual QA onayından geçti.
 ```
+
+
+## [2026-12-06 22:15:17] Görev: Görev 1 - Mevcut Render & Temas Analizi
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.1-flash-lite (API Key #3)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
+
+
+## [2026-12-06 22:18:35] Görev: Görev 2 - 16-Kesitli Loft Gövde & Çamurluk Yüzey İyileştirmesi
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.5-flash-lite (API Key #1)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```

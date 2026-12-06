@@ -1,4 +1,5 @@
 import bpy
+from mathutils import Euler
 
 def update_camera_focus(context, focus_type):
     """
@@ -28,22 +29,22 @@ def update_camera_focus(context, focus_type):
                 # Rear bumper center: (0, -length * 0.5, center_z)
                 region_3d.view_location = (0.0, -length * 0.5, center_z)
                 region_3d.view_distance = max(length, width) * 2.2
-                region_3d.view_rotation = bpy.mathutils.Euler((1.1, 0.0, 3.14159), 'XYZ').to_quaternion()
+                region_3d.view_rotation = Euler((1.1, 0.0, 3.14159), 'XYZ').to_quaternion()
             elif focus_type == 'FRONT':
                 # Front bumper center: (0, +length * 0.5, center_z)
                 region_3d.view_location = (0.0, length * 0.5, center_z)
                 region_3d.view_distance = max(length, width) * 2.2
-                region_3d.view_rotation = bpy.mathutils.Euler((1.1, 0.0, 0.0), 'XYZ').to_quaternion()
+                region_3d.view_rotation = Euler((1.1, 0.0, 0.0), 'XYZ').to_quaternion()
             elif focus_type == 'SIDE':
                 # Side / wheelbase / track middle: (0, 0, center_z)
                 region_3d.view_location = (0.0, 0.0, center_z)
                 region_3d.view_distance = max(length, width) * 2.2
-                region_3d.view_rotation = bpy.mathutils.Euler((1.57079, 0.0, 1.57079), 'XYZ').to_quaternion()
+                region_3d.view_rotation = Euler((1.57079, 0.0, 1.57079), 'XYZ').to_quaternion()
             else:
                 # General / Default / Body Generate (Full Center): (0, 0, center_z)
                 region_3d.view_location = (0.0, 0.0, center_z)
                 region_3d.view_distance = max(length, width) * 2.2
-                region_3d.view_rotation = bpy.mathutils.Euler((0.7854, 0.0, 0.7854), 'XYZ').to_quaternion()
+                region_3d.view_rotation = Euler((0.7854, 0.0, 0.7854), 'XYZ').to_quaternion()
 
 def trigger_camera_rear(self, context):
     update_camera_focus(context, 'REAR')

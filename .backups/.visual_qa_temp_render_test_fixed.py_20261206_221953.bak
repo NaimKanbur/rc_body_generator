@@ -1,0 +1,51 @@
+
+import bpy
+import os
+import mathutils
+
+# Render dizinini dinamik al
+base_dir = os.path.dirname(os.path.abspath(__file__))
+
+def setup_render_scene(filename):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    
+    # Işıklandırma ekle (Siyah ekranı önlemek için)
+    bpy.ops.object.light_add(type='SUN', location=(5, 5, 10))
+    light = bpy.context.active_object
+    light.data.energy = 5.0
+    
+    # Kamera ekle
+    bpy.ops.object.camera_add(location=(5, -5, 5))
+    camera = bpy.context.active_object
+    camera.rotation_euler = (1.047, 0, 0.785)
+    bpy.context.scene.camera = camera
+    
+    # Render ayarları
+    scene = bpy.context.scene
+    scene.render.engine = 'BLENDER_EEVEE'
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.filepath = os.path.join(base_dir, filename)
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+    
+    # Dünya arka planı
+    world = bpy.data.worlds.new("TestWorld")
+    bpy.context.scene.world = world
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.1, 0.1, 0.1, 1)
+    
+    return scene
+
+def render_test_case(filename, body_func):
+    scene = setup_render_scene(filename)
+    body_func()
+    bpy.ops.render.render(write_still=True)
+    print(f"RENDER_SUCCESS: {filename}")
+
+def create_simple_body():
+    bpy.ops.mesh.primitive_cube_add(size=2)
+    obj = bpy.context.active_object
+    mat = bpy.data.materials.new(name="TestMat")
+    mat.use_nodes = True
+    obj.data.materials.append(mat)
+
+render_test_case("qa_render_fixed.png", create_simple_body)

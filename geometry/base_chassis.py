@@ -1,6 +1,7 @@
 import bpy
 import bmesh
 from ..utils.units import cm_to_m
+from .loft_engine import build_loft_rc_body
 from .styles.suv import build_suv_profile
 from .styles.offroad import build_offroad_profile
 from .styles.sporty import build_sporty_profile
@@ -14,9 +15,8 @@ from .accessories import apply_universal_accessories
 
 def generate_rc_body(context, props) -> bpy.types.Object:
     """
-    Main geometry generation function for RC Body Generator.
-    Creates a manifold solid body shell, applies selected vehicle style, multi-axle wheel layouts,
-    and universal accessories (exhaust, mirrors, sensors), placing it inside the 'RC_Body_Output' collection.
+    Kesit Tabanlı Lofting RC Kep Motorunu ve Tekerlek Üreticisini çalıştırır.
+    Sahnede gerçek RC kep kabuğu, 4/6 adet silindirik tekerlek ve sıfır boşluklu aksesuarlar üretir.
     """
     collection_name = "RC_Body_Output"
     
@@ -34,34 +34,16 @@ def generate_rc_body(context, props) -> bpy.types.Object:
     
     bm = bmesh.new()
     
-    style = props.body_style
-    if style == 'SUV':
-        layout_meta = build_suv_profile(bm, props)
-    elif style == 'OFFROAD':
-        layout_meta = build_offroad_profile(bm, props)
-    elif style == 'SPORTY':
-        layout_meta = build_sporty_profile(bm, props)
-    elif style == 'DAILY':
-        layout_meta = build_daily_profile(bm, props)
-    elif style == 'ULTRA_SPORT':
-        layout_meta = build_ultrasport_profile(bm, props)
-    elif style == 'PICKUP':
-        layout_meta = build_pickup_profile(bm, props)
-    elif style == 'MUSCLE':
-        layout_meta = build_muscle_profile(bm, props)
-    elif style == 'BUGGY':
-        layout_meta = build_buggy_profile(bm, props)
-    else:
-        layout_meta = build_suv_profile(bm, props)
+    # 1. Kesit Tabanlı Lofting Motorunu Çağır
+    layout_meta = build_loft_rc_body(bm, props)
         
-    # Apply wheel arches and layout
+    # 2. Tekerlek Kemerleri ve Düzenini Uygula
     apply_wheel_arch_and_layout(bm, props, layout_meta)
     
-    # Apply universal accessories (if style didn't already call it internally)
-    if style not in ['PICKUP', 'MUSCLE', 'BUGGY']:
-        apply_universal_accessories(bm, props, layout_meta)
+    # 3. Evrensel Aksesuarları Ekle
+    apply_universal_accessories(bm, props, layout_meta)
     
-    # Solidify / Wall thickness for 3D printing
+    # 4. 3D Baskı İçin Et Kalınlığı (Solidify)
     wall_thickness = cm_to_m(props.wall_thickness_cm)
     geom_faces = list(bm.faces)
     bmesh.ops.solidify(bm, geom=geom_faces, thickness=-wall_thickness)
@@ -75,8 +57,53 @@ def generate_rc_body(context, props) -> bpy.types.Object:
     for p in mesh.polygons:
         p.use_smooth = True
         
+    # 5. 4 veya 6 Adet Silindirik Lastik/Jant Önizleme Mesh'i Üret (RC_Wheel_FL, FR, RL, RR)
+    wheel_dia = cm_to_m(props.wheel_diameter_cm)
+    wheel_width = cm_to_m(props.wheel_width_cm)
+    wheelbase = cm_to_m(props.wheelbase_cm)
+    half_w = layout_meta['half_w'] + cm_to_m(2.0)
+    z_wheel = layout_meta['z_bottom'] + wheel_dia * 0.5
+    
+    rear_y = layout_meta['rear_axle_y']
+    front_y = layout_meta['front_axle_y']
+    
+    wheel_specs = [
+        ("RC_Wheel_RL", (-half_w, rear_y, z_wheel)),
+        ("RC_Wheel_RR", (half_w, rear_y, z_wheel)),
+        ("RC_Wheel_FL", (-half_w, front_y, z_wheel)),
+        ("RC_Wheel_FR", (half_w, front_y, z_wheel))
+    ]
+    
+    if props.wheel_count == '6':
+        mid_y = (rear_y + front_y) * 0.5
+        wheel_specs.extend([
+            ("RC_Wheel_ML", (-half_w, mid_y, z_wheel)),
+            ("RC_Wheel_MR", (half_w, mid_y, z_wheel))
+        ])
+        
+    for w_name, w_loc in wheel_specs:
+        bpy.ops.mesh.primitive_cylinder_add(radius=wheel_dia * 0.5, depth=wheel_width, location=w_loc)
+        w_obj = context.active_object
+        w_obj.name = w_name
+        w_obj.rotation_euler.y = 1.57079 # Dikey silindiri tekerlek pozisyonuna getir
+        
+        # Koleksiyona bağla
+        for c in w_obj.users_collection:
+            c.objects.unlink(w_obj)
+        coll.objects.link(w_obj)
+        
+        # Lastik Siyah Materyali
+        t_mat = bpy.data.materials.new(name="Mat_Tire")
+        t_mat.use_nodes = True
+        bsdf_t = t_mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf_t:
+            bsdf_t.inputs['Base Color'].default_value = (0.05, 0.05, 0.05, 1.0)
+            bsdf_t.inputs['Roughness'].default_value = 0.85
+        w_obj.data.materials.append(t_mat)
+
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     context.view_layer.objects.active = obj
     
     return obj
+

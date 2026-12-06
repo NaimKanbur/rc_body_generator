@@ -7,6 +7,9 @@ from rc_body_generator.geometry.camera_focus import (
 )
 
 
+def validate_dimensions(self):
+    pass
+
 class SUVProperties(bpy.types.PropertyGroup):
     suv_hood_style: bpy.props.EnumProperty(name="Hood", items=[('FLAT', "Flat", "Flat"), ('POWER_DOME', "Dome", "Dome"), ('VENTED', "Vented", "Vented")], default='POWER_DOME')
     suv_hood_vent_mode: bpy.props.EnumProperty(name="Hood Vent Mode", items=[('CUTOUT', "Cutout", "Cut"), ('VISUAL_ONLY', "Visual", "Visual")], default='VISUAL_ONLY')
@@ -199,7 +202,27 @@ def update_bed_dimensions(self, context):
     bed_y_cm: bpy.props.FloatProperty(name="Bed Y (mm)", default=256.0, min=50.0, max=1000.0, update=update_bed_dimensions)
     bed_z_cm: bpy.props.FloatProperty(name="Bed Z (mm)", default=250.0, min=50.0, max=1000.0, update=update_bed_dimensions)
     
-    split_mode: bpy.props.EnumProperty(name="Split Mode", items=[('SINGLE_PIECE', "Single Piece", ""), ('SPLIT_FRONT_REAR', "Split Front/Rear", "")], default='SINGLE_PIECE')
+    split_mode: bpy.props.EnumProperty(
+        name="Split Mode",
+        items=[
+            ('NONE', "Tek Parça", "Tek parça gövde"),
+            ('SPLIT_FRONT_REAR', "Ön / Arka", "Ön ve Arka Olarak Böl"),
+            ('SPLIT_4_PARTS', "4 Parça", "4 Parçaya Böl")
+        ],
+        default='NONE'
+    )
+    split_parts: bpy.props.IntProperty(name="Split Parts", default=2, min=2, max=6)
+    pin_diameter: bpy.props.FloatProperty(name="Pin Diameter (mm)", default=5.0, min=1.0, max=20.0)
+    pin_tolerance: bpy.props.FloatProperty(name="Pin Tolerance (mm)", default=0.25, min=0.05, max=1.0, precision=2)
+    bed_preset: bpy.props.EnumProperty(
+        name="Bed Preset",
+        items=[
+            ('STANDARD', "Standart (220x220)", "Standart Tablalar"),
+            ('LARGE', "Büyük (300x300)", "Geniş Tablalar"),
+            ('CUSTOM', "Özel", "Özel Boyut")
+        ],
+        default='STANDARD'
+    )
     joint_type: bpy.props.EnumProperty(name="Joint Mechanism", items=[('DOWEL_PINS', "Dowel Pins", ""), ('LAP_JOINT', "Lap Joint", ""), ('FLAT_CUT', "Flat Cut", "")], default='DOWEL_PINS')
     joint_tolerance_mm: bpy.props.FloatProperty(name="Tolerance (mm)", default=0.25, min=0.05, max=1.0, precision=2)
 

@@ -1,6 +1,7 @@
 
 import bpy
 import os
+import mathutils
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -28,9 +29,28 @@ if bsdf:
     bsdf.inputs['Base Color'].default_value = (0.2, 0.6, 0.2, 1)
 car.data.materials.append(mat)
 
-bpy.ops.object.camera_add(location=(7, -7, 5), rotation=(1.047, 0, 0.785))
+# Bounding box tabanlı otomatik kadraj ve kamera konumlandırma (kadrajın %65-%80'ini dolduracak şekilde)
+bpy.ops.object.camera_add(location=(0, 0, 0))
 camera = bpy.context.active_object
 bpy.context.scene.camera = camera
+
+bpy.context.view_layer.update()
+bbox = [car.matrix_world @ mathutils.Vector(v) for v in car.bound_box]
+min_v = mathutils.Vector((min(v.x for v in bbox), min(v.y for v in bbox), min(v.z for v in bbox)))
+max_v = mathutils.Vector((max(v.x for v in bbox), max(v.y for v in bbox), max(v.z for v in bbox)))
+center = (min_v + max_v) * 0.5
+dims = max_v - min_v
+max_dim = max(dims.x, dims.y, dims.z)
+
+distance = max_dim * 2.2
+camera.location = (
+    center.x + distance * 0.6,
+    center.y - distance * 0.6,
+    center.z + distance * 0.5
+)
+direction = center - camera.location
+rot_quat = direction.to_track_view('-Z', 'Y')
+camera.rotation_euler = rot_quat.to_euler()
 
 bpy.ops.object.light_add(type='SUN', location=(10, 10, 15))
 
