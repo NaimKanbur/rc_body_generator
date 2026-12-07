@@ -284,5 +284,49 @@
     "candidates_token_count": 25,
     "total_tokens": 7506,
     "session_key_total_tokens": 16798
+  },
+  {
+    "timestamp": "2026-12-07 06:56:20",
+    "task_title": "Canlı Test",
+    "model": "gemini-3.5-flash-lite",
+    "key_index": 0,
+    "key_last4": "ZGuQ",
+    "prompt_tokens": 51,
+    "candidates_token_count": 18,
+    "total_tokens": 69,
+    "session_key_total_tokens": 69
+  },
+  {
+    "timestamp": "2026-12-07 06:56:31",
+    "task_title": "Canlı Test",
+    "model": "gemini-3.5-flash-lite",
+    "key_index": 0,
+    "key_last4": "ZGuQ",
+    "prompt_tokens": 51,
+    "candidates_token_count": 18,
+    "total_tokens": 69,
+    "session_key_total_tokens": 69
+  },
+  {
+    "timestamp": "2026-12-07 06:56:33",
+    "task_title": "Canlı Test",
+    "model": "gemini-3.5-flash-lite",
+    "key_index": 0,
+    "key_last4": "ZGuQ",
+    "prompt_tokens": 46,
+    "candidates_token_count": 18,
+    "total_tokens": 64,
+    "session_key_total_tokens": 64
+  },
+  {
+    "timestamp": "2026-12-07 06:56:39",
+    "task_title": "Canlı Test",
+    "model": "gemini-3.5-flash-lite",
+    "key_index": 0,
+    "key_last4": "ZGuQ",
+    "prompt_tokens": 46,
+    "candidates_token_count": 18,
+    "total_tokens": 64,
+    "session_key_total_tokens": 64
   }
 ]
