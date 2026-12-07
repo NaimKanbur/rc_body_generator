@@ -322,3 +322,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 10:12:09] Görev: Görev 2 — Davlumbaz Kesicileri, Şasi Kleransı ve 2.0 mm İç Kabuk Boşaltma
+- **Durum:** BAŞARISIZ
+- **Model:**  (API Key #0)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
