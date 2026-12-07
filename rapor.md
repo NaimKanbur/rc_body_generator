@@ -232,3 +232,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 07:41:34] Görev: Görev 11 - Aerodinamik Hava Kanalları ve Detay Optimizasyonu
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.5-flash-lite (API Key #2)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
