@@ -124,3 +124,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 07:00:56] Görev: Görev 2 - 16-Kesitli Loft Gövde & Çamurluk Yüzey İyileştirmesi
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.5-flash-lite (API Key #0)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
