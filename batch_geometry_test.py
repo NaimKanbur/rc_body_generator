@@ -8,6 +8,7 @@ sys.path.append(os.getcwd())
 
 from geometry.base_chassis import generate_rc_body
 from geometry.validator import validate_body_geometry
+from geometry.print_prep import verify_accessory_contact
 from properties import RCBodyProperties
 
 styles = ['BUGGY', 'DAILY', 'MUSCLE', 'OFFROAD', 'PICKUP', 'SPORTY', 'SUV', 'ULTRASPORT']
@@ -48,6 +49,22 @@ for style in styles:
             print(f"Style [{style}]: Object [{body_obj.name}] -> Status: {status}")
             for d in val_res["details"]:
                 print(f"  - {d}")
+            
+            # --- BVH Aksesuar Temas Doğrulaması ---
+            accessory_fail = False
+            for obj in bpy.context.scene.objects:
+                if obj.type == 'MESH' and obj != body_obj:
+                    # Wheels are separate but not required to touch body; skip wheel objects
+                    if obj.name.startswith('RC_Wheel_'):
+                        continue
+                    contact_ok = verify_accessory_contact(body_obj, obj, threshold=0.0001)
+                    if not contact_ok:
+                        accessory_fail = True
+                        print(f"  - ACCESSORY CONTACT FAIL: {obj.name}")
+            if accessory_fail:
+                status = "FAIL"
+                print(f"  - Overall Status: FAIL (accessory contact error)")
+            
             if status == "PASS":
                 passed_count += 1
             else:

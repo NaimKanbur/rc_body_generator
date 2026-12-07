@@ -51,8 +51,8 @@ def apply_print_preparation(context, obj: bpy.types.Object, props) -> None:
     max_y = max(v.co.y for v in bm.verts)
     mid_y = (min_y + max_y) * 0.5
     
-    # Optimize edilmiş tolerans: 0.15mm (daha sıkı geçme)
-    tolerance = 0.00015 
+    # Optimize edilmiş tolerans: 0.10mm (daha sıkı geçme)
+    tolerance = 0.00010 
     
     def create_part(is_front):
         bm_part = bm.copy()
