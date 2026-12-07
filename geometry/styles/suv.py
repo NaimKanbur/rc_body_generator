@@ -1,8 +1,8 @@
 import bmesh
 import math
 from mathutils import Vector
-from ...utils.units import cm_to_m
-from ..cutouts_and_vents import apply_feature
+from rc_body_generator.utils.units import cm_to_m
+from rc_body_generator.geometry.cutouts_and_vents import apply_feature
 
 def build_suv_profile(bm: bmesh.types.BMesh, props) -> dict:
     """
