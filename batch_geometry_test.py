@@ -1,12 +1,18 @@
-import bpy
-import bmesh
 import sys
 import os
 
-# Add current dir to path (kept for legacy scripts, but not needed for package imports)
+# Attempt to import Blender Python API. If unavailable, skip the batch geometry test.
+try:
+    import bpy
+    import bmesh
+except ModuleNotFoundError:
+    print("[RCBody] bpy (Blender Python) not available in this environment. Skipping batch geometry test.")
+    sys.exit(0)
+
+# Add current directory to sys.path for legacy compatibility (generally unnecessary for package imports).
 sys.path.append(os.getcwd())
 
-# Relative imports within the addon package
+# Relative imports within the addon package – these modules rely on bpy, so they are only imported after the guard above.
 from .geometry.base_chassis import generate_rc_body
 from .geometry.validator import validate_body_geometry
 from .geometry.print_prep import verify_accessory_contact
@@ -35,7 +41,7 @@ for style in styles:
     try:
         generate_rc_body(bpy.context, props)
         
-        # Find the main body object
+        # Locate the main body object
         body_obj = None
         for obj in bpy.context.scene.objects:
             if obj.type == 'MESH' and ('Body' in obj.name or style.lower() in obj.name.lower()):
@@ -43,7 +49,7 @@ for style in styles:
                 break
         if not body_obj and bpy.context.scene.objects:
             body_obj = bpy.context.scene.objects[0]
-            
+        
         if body_obj:
             val_res = validate_body_geometry(body_obj)
             status = val_res["status"]
@@ -51,7 +57,7 @@ for style in styles:
             for d in val_res["details"]:
                 print(f"  - {d}")
             
-            # --- BVH Aksesuar Temas Doğrulaması ---
+            # --- BVH Accessory Contact Verification ---
             accessory_fail = False
             for obj in bpy.context.scene.objects:
                 if obj.type == 'MESH' and obj != body_obj:
@@ -77,6 +83,6 @@ for style in styles:
         print(f"Style [{style}]: EXCEPTION -> {str(e)}")
         failed_count += 1
 
-print(f"\n========================================")
+print("\n========================================")
 print(f"BATCH TEST SUMMARY: PASSED: {passed_count}, FAILED: {failed_count}")
-print(f"========================================")
+print("========================================")
