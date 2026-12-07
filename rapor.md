@@ -160,3 +160,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```
+
+
+## [2026-12-07 07:34:42] Görev: Görev 3 - Aksesuar Yüzey Teması ve Hizalama Sabitlemesi
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.5-flash-lite (API Key #2)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
