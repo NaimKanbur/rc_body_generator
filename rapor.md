@@ -223,3 +223,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 07:39:43] Görev: Görev 10 - Çarpışma ve Kalıp Ayrım Tolerans İyileştirmesi
+- **Durum:** BAŞARISIZ
+- **Model:** gemini-3.5-flash-lite (API Key #0)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
