@@ -20,7 +20,7 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
     hx, hy, hz = size.x * 0.5, size.y * 0.5, size.z * 0.5
     
     # Artırılmış derinlik ve keskinlik faktörü
-    depth_factor = 2.2 
+    depth_factor = 3.5 
     
     for v in bm.verts:
         if (center_pos.x - hx <= v.co.x <= center_pos.x + hx and
@@ -29,14 +29,14 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
             
             # Daha agresif ve keskin kenarlı hava kanalları
             if abs(center_pos.x) > 0.01:
-                push_dir = -2.0 if v.co.x > 0 else 2.0
+                push_dir = -3.0 if v.co.x > 0 else 3.0
                 v.co.x += push_dir * size.z * depth_factor
             elif center_pos.y > 0.2:
-                v.co.y -= size.z * (depth_factor + 0.8)
+                v.co.y -= size.z * (depth_factor + 1.5)
             elif center_pos.y < -0.2:
-                v.co.y += size.z * (depth_factor + 0.8)
+                v.co.y += size.z * (depth_factor + 1.5)
             else:
-                v.co.z -= size.z * depth_factor * 1.2
+                v.co.z -= size.z * depth_factor * 2.0
 
 def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feature_type: str) -> None:
     """Creates a clean, sharp-edged surface indentation for aerodynamic lines."""
@@ -49,12 +49,12 @@ def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vecto
             
             # Aerodinamik yan hatlar için daha keskin geçişler
             if abs(center_pos.x) > 0.01:
-                push_dir = -1.8 if v.co.x > 0 else 1.8
-                v.co.x += push_dir * size.z * 0.6
+                push_dir = -2.5 if v.co.x > 0 else 2.5
+                v.co.x += push_dir * size.z * 0.9
             elif abs(center_pos.y) > 0.2:
-                v.co.y -= 0.04 if center_pos.y > 0 else -0.04
+                v.co.y -= 0.08 if center_pos.y > 0 else -0.08
             else:
-                v.co.z -= 0.045
+                v.co.z -= 0.09
 
 def validate_and_clean_geometry(bm: bmesh.types.BMesh) -> None:
     """
