@@ -328,5 +328,16 @@
     "candidates_token_count": 18,
     "total_tokens": 64,
     "session_key_total_tokens": 64
+  },
+  {
+    "timestamp": "2026-12-07 07:00:15",
+    "task_title": "Genel Görev",
+    "model": "gemini-3.5-flash-lite",
+    "key_index": 0,
+    "key_last4": "ZGuQ",
+    "prompt_tokens": 2598,
+    "candidates_token_count": 29,
+    "total_tokens": 2627,
+    "session_key_total_tokens": 2627
   }
 ]
