@@ -20,8 +20,8 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
     """Carves a through-hole or recessed pocket representing a cutout with sharper edges."""
     hx, hy, hz = size.x * 0.5, size.y * 0.5, size.z * 0.5
     
-    # Artırılmış derinlik ve keskinlik faktörü
-    depth_factor = 3.5 
+    # Artırılmış derinlik ve keskinlik faktörü - daha agresif keskinlik
+    depth_factor = 5.0 
     
     for v in bm.verts:
         if (center_pos.x - hx <= v.co.x <= center_pos.x + hx and
@@ -30,14 +30,14 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
             
             # Daha agresif ve keskin kenarlı hava kanalları
             if abs(center_pos.x) > 0.01:
-                push_dir = -3.0 if v.co.x > 0 else 3.0
+                push_dir = -4.0 if v.co.x > 0 else 4.0
                 v.co.x += push_dir * size.z * depth_factor
             elif center_pos.y > 0.2:
-                v.co.y -= size.z * (depth_factor + 1.5)
+                v.co.y -= size.z * (depth_factor + 2.0)
             elif center_pos.y < -0.2:
-                v.co.y += size.z * (depth_factor + 1.5)
+                v.co.y += size.z * (depth_factor + 2.0)
             else:
-                v.co.z -= size.z * depth_factor * 2.0
+                v.co.z -= size.z * depth_factor * 2.5
 
 def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feature_type: str) -> None:
     """Creates a clean, sharp-edged surface indentation for aerodynamic lines."""
@@ -48,14 +48,14 @@ def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vecto
             center_pos.y - hy <= v.co.y <= center_pos.y + hy and
             center_pos.z - hz <= v.co.z <= center_pos.z + hz):
             
-            # Aerodinamik yan hatlar için daha keskin geçişler
+            # Aerodinamik yan hatlar için çok daha keskin geçişler
             if abs(center_pos.x) > 0.01:
-                push_dir = -2.5 if v.co.x > 0 else 2.5
-                v.co.x += push_dir * size.z * 0.9
+                push_dir = -4.0 if v.co.x > 0 else 4.0
+                v.co.x += push_dir * size.z * 1.5
             elif abs(center_pos.y) > 0.2:
-                v.co.y -= 0.08 if center_pos.y > 0 else -0.08
+                v.co.y -= 0.15 if center_pos.y > 0 else -0.15
             else:
-                v.co.z -= 0.09
+                v.co.z -= 0.15
 
 def validate_and_clean_geometry(bm: bmesh.types.BMesh) -> None:
     """
@@ -95,36 +95,40 @@ def apply_front_bumper_air_intakes(bm: bmesh.types.BMesh, props, layout_meta: di
     if style == 'DUAL_CIRCULAR':
         for x_sign in (-1, 1):
             x_pos = x_sign * (width * 0.38)
+            # Daha büyük ve derin yuvarlak girişler
             apply_feature(bm, Vector((x_pos, intake_y, intake_z)),
-                          Vector((size_m * 0.5, size_m * 0.5, size_m * 0.8)), mode, 'BUMPER_AIR_INTAKE')
+                          Vector((size_m * 0.7, size_m * 0.7, size_m * 1.2)), mode, 'BUMPER_AIR_INTAKE')
 
     elif style == 'QUAD_SLOT':
         slot_positions = [
-            (width * -0.33, intake_y, intake_z),
-            (width * -0.11, intake_y, intake_z),
-            (width * 0.11, intake_y, intake_z),
-            (width * 0.33, intake_y, intake_z)
+            (width * -0.35, intake_y, intake_z),
+            (width * -0.12, intake_y, intake_z),
+            (width * 0.12, intake_y, intake_z),
+            (width * 0.35, intake_y, intake_z)
         ]
         for pos in slot_positions:
-            apply_feature(bm, Vector(pos), Vector((size_m * 0.25, size_m * 0.1, size_m * 0.8)), mode, 'BUMPER_SLOT')
+            # Daha geniş ve derin slotlar
+            apply_feature(bm, Vector(pos), Vector((size_m * 0.35, size_m * 0.12, size_m * 1.2)), mode, 'BUMPER_SLOT')
 
     elif style == 'HONEYCOMB_MESH':
-        cell_size = size_m * 0.3
+        cell_size = size_m * 0.35
         rows_cols = 3
-        start_x = -width * 0.32
+        start_x = -width * 0.35
         for row in range(rows_cols):
             for col in range(rows_cols):
-                x_pos = start_x + col * cell_size * 1.1
-                z_variation = (row - 1) * cell_size * 0.4
+                x_pos = start_x + col * cell_size * 1.2
+                z_variation = (row - 1) * cell_size * 0.5
+                # Daha belirgin petek hücreleri
                 apply_feature(bm, Vector((x_pos, intake_y, intake_z + z_variation)),
-                              Vector((cell_size * 0.9, cell_size * 0.9, cell_size * 1.2)), mode, 'BUMPER_HONEYCOMB')
+                              Vector((cell_size * 1.0, cell_size * 1.0, cell_size * 1.5)), mode, 'BUMPER_HONEYCOMB')
 
     elif style == 'NACA_DUCT':
-        naca_length = width * 0.6
-        naca_width = size_m * 0.2
-        naca_depth = size_m * 0.6
+        naca_length = width * 0.7
+        naca_width = size_m * 0.25
+        naca_depth = size_m * 0.8
         center_x = 0.0
-        apply_feature(bm, Vector((center_x - naca_length * 0.25, intake_y, intake_z)),
+        # Daha uzun ve derin NACA kanalı
+        apply_feature(bm, Vector((center_x - naca_length * 0.3, intake_y, intake_z)),
                       Vector((naca_length, naca_width, naca_depth)), mode, 'NACA_DUCT')
 
 
@@ -151,22 +155,25 @@ def apply_side_body_aero_lines(bm: bmesh.types.BMesh, props, layout_meta: dict) 
     if style == 'SHARP_CHARACTER_LINE':
         for x_sign in (-1, 1):
             x_pos = x_sign * layout_meta['half_w']
+            # Daha keskin ve derin karakter hattı
             apply_feature(bm, Vector((x_pos, rear_axle_y + 0.02, z_bottom + height * 0.3)),
-                          Vector((line_depth * 1.5, front_axle_y - rear_axle_y - 0.04, line_depth * 0.8)), 'VISUAL_ONLY', 'SHARP_CHARACTER_LINE')
+                          Vector((line_depth * 2.5, front_axle_y - rear_axle_y - 0.04, line_depth * 1.2)), 'VISUAL_ONLY', 'SHARP_CHARACTER_LINE')
 
     elif style == 'DUAL_SIDE_SCOOPS':
         scoop_z = z_bottom + height * 0.45
-        apply_feature(bm, Vector((-width * 0.35, front_axle_y - 0.02, scoop_z)),
-                      Vector((width * 0.55, 0.06, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_FRONT')
-        apply_feature(bm, Vector((-width * 0.35, rear_axle_y + 0.02, scoop_z)),
-                      Vector((width * 0.55, 0.06, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_REAR')
+        # Ön ve arka scoop'ları daha geniş ve derin
+        apply_feature(bm, Vector((-width * 0.4, front_axle_y - 0.02, scoop_z)),
+                      Vector((width * 0.65, 0.08, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_FRONT')
+        apply_feature(bm, Vector((-width * 0.4, rear_axle_y + 0.02, scoop_z)),
+                      Vector((width * 0.65, 0.08, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_REAR')
 
     elif style == 'AIR_CURTAIN_CHANNEL':
         channel_z = z_bottom + height * 0.25
         for x_sign in (-1, 1):
             x_pos = x_sign * (layout_meta['half_w'] * 0.85)
+            # Daha belirgin hava pardi kanalı
             apply_feature(bm, Vector((x_pos, rear_axle_y + 0.03, channel_z)),
-                          Vector((line_depth * 1.2, front_axle_y - rear_axle_y - 0.06, line_depth * 0.6)), 'VISUAL_ONLY', 'AIR_CURTAIN_CHANNEL')
+                          Vector((line_depth * 2.0, front_axle_y - rear_axle_y - 0.06, line_depth * 1.0)), 'VISUAL_ONLY', 'AIR_CURTAIN_CHANNEL')
 
     elif style == 'SIDE_SKIRT_VENTS':
         vent_z = z_bottom + height * 0.35
@@ -176,5 +183,6 @@ def apply_side_body_aero_lines(bm: bmesh.types.BMesh, props, layout_meta: dict) 
             vent_y = rear_axle_y + (i + 1) * vent_spacing
             for x_sign in (-1, 1):
                 x_pos = x_sign * (layout_meta['half_w'] * 0.9)
+                # Daha büyük ve derin yan etek delikleri
                 apply_feature(bm, Vector((x_pos, vent_y, vent_z)),
-                              Vector((line_depth * 0.5, vent_spacing * 0.4, line_depth * 0.3)), 'CUTOUT', 'SIDE_SKIRT_VENT')
+                              Vector((line_depth * 0.8, vent_spacing * 0.5, line_depth * 0.5)), 'CUTOUT', 'SIDE_SKIRT_VENT')

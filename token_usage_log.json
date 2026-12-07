@@ -871,5 +871,135 @@
     "completion_tokens": 941,
     "total_tokens": 14199,
     "session_provider_total_tokens": 554566
+  },
+  {
+    "timestamp": "2026-12-07 08:38:58",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 1813,
+    "completion_tokens": 55,
+    "total_tokens": 1868,
+    "session_provider_total_tokens": 53559
+  },
+  {
+    "timestamp": "2026-12-07 08:38:59",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 3515,
+    "completion_tokens": 67,
+    "total_tokens": 3582,
+    "session_provider_total_tokens": 57141
+  },
+  {
+    "timestamp": "2026-12-07 08:39:00",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 6590,
+    "completion_tokens": 298,
+    "total_tokens": 6888,
+    "session_provider_total_tokens": 64029
+  },
+  {
+    "timestamp": "2026-12-07 08:39:51",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 6914,
+    "completion_tokens": 46,
+    "total_tokens": 6960,
+    "session_provider_total_tokens": 70989
+  },
+  {
+    "timestamp": "2026-12-07 08:40:21",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 10811,
+    "completion_tokens": 3026,
+    "total_tokens": 13837,
+    "session_provider_total_tokens": 716303
+  },
+  {
+    "timestamp": "2026-12-07 08:40:22",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 13382,
+    "completion_tokens": 55,
+    "total_tokens": 13437,
+    "session_provider_total_tokens": 729740
+  },
+  {
+    "timestamp": "2026-12-07 08:40:37",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 12522,
+    "completion_tokens": 90,
+    "total_tokens": 12612,
+    "session_provider_total_tokens": 742352
+  },
+  {
+    "timestamp": "2026-12-07 08:40:39",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 16906,
+    "completion_tokens": 79,
+    "total_tokens": 16985,
+    "session_provider_total_tokens": 759337
+  },
+  {
+    "timestamp": "2026-12-07 08:40:48",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 18126,
+    "completion_tokens": 259,
+    "total_tokens": 18385,
+    "session_provider_total_tokens": 777722
+  },
+  {
+    "timestamp": "2026-12-07 08:40:49",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 18757,
+    "completion_tokens": 151,
+    "total_tokens": 18908,
+    "session_provider_total_tokens": 796630
+  },
+  {
+    "timestamp": "2026-12-07 08:40:54",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 20644,
+    "completion_tokens": 804,
+    "total_tokens": 21448,
+    "session_provider_total_tokens": 818078
+  },
+  {
+    "timestamp": "2026-12-07 08:40:58",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 22491,
+    "completion_tokens": 234,
+    "total_tokens": 22725,
+    "session_provider_total_tokens": 840803
+  },
+  {
+    "timestamp": "2026-12-07 08:42:09",
+    "task_title": "Genel Gorev",
+    "provider": "OpenRouter",
+    "model": "openrouter/free",
+    "prompt_tokens": 29579,
+    "completion_tokens": 2879,
+    "total_tokens": 32458,
+    "session_provider_total_tokens": 873261
   }
 ]
