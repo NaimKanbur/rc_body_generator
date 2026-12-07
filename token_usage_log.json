@@ -1161,5 +1161,155 @@
     "completion_tokens": 25,
     "total_tokens": 7918,
     "session_provider_total_tokens": 7918
+  },
+  {
+    "timestamp": "2026-12-07 10:01:32",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2204,
+    "completion_tokens": 56,
+    "total_tokens": 2260,
+    "session_provider_total_tokens": 98591
+  },
+  {
+    "timestamp": "2026-12-07 10:01:33",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 3098,
+    "completion_tokens": 57,
+    "total_tokens": 3155,
+    "session_provider_total_tokens": 101746
+  },
+  {
+    "timestamp": "2026-12-07 10:01:39",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2453,
+    "completion_tokens": 57,
+    "total_tokens": 2510,
+    "session_provider_total_tokens": 104256
+  },
+  {
+    "timestamp": "2026-12-07 10:02:00",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2563,
+    "completion_tokens": 33,
+    "total_tokens": 2596,
+    "session_provider_total_tokens": 106852
+  },
+  {
+    "timestamp": "2026-12-07 10:02:38",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 4012,
+    "completion_tokens": 30,
+    "total_tokens": 4042,
+    "session_provider_total_tokens": 110894
+  },
+  {
+    "timestamp": "2026-12-07 10:03:05",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 5528,
+    "completion_tokens": 47,
+    "total_tokens": 5575,
+    "session_provider_total_tokens": 116469
+  },
+  {
+    "timestamp": "2026-12-07 10:03:54",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 5591,
+    "completion_tokens": 27,
+    "total_tokens": 5618,
+    "session_provider_total_tokens": 122087
+  },
+  {
+    "timestamp": "2026-12-07 10:04:18",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2831,
+    "completion_tokens": 27,
+    "total_tokens": 2858,
+    "session_provider_total_tokens": 124945
+  },
+  {
+    "timestamp": "2026-12-07 10:05:10",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 6059,
+    "completion_tokens": 30,
+    "total_tokens": 6089,
+    "session_provider_total_tokens": 131034
+  },
+  {
+    "timestamp": "2026-12-07 10:05:12",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 6574,
+    "completion_tokens": 115,
+    "total_tokens": 6689,
+    "session_provider_total_tokens": 137723
+  },
+  {
+    "timestamp": "2026-12-07 10:05:22",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 2509,
+    "completion_tokens": 59,
+    "total_tokens": 2568,
+    "session_provider_total_tokens": 140291
+  },
+  {
+    "timestamp": "2026-12-07 10:05:48",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 3246,
+    "completion_tokens": 56,
+    "total_tokens": 3302,
+    "session_provider_total_tokens": 143593
+  },
+  {
+    "timestamp": "2026-12-07 10:06:17",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 5508,
+    "completion_tokens": 53,
+    "total_tokens": 5561,
+    "session_provider_total_tokens": 149154
+  },
+  {
+    "timestamp": "2026-12-07 10:06:35",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 3464,
+    "completion_tokens": 30,
+    "total_tokens": 3494,
+    "session_provider_total_tokens": 152648
+  },
+  {
+    "timestamp": "2026-12-07 10:07:17",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 4980,
+    "completion_tokens": 27,
+    "total_tokens": 5007,
+    "session_provider_total_tokens": 157655
   }
 ]
