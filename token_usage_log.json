@@ -1001,5 +1001,35 @@
     "completion_tokens": 2879,
     "total_tokens": 32458,
     "session_provider_total_tokens": 873261
+  },
+  {
+    "timestamp": "2026-12-07 08:43:30",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 1825,
+    "completion_tokens": 56,
+    "total_tokens": 1881,
+    "session_provider_total_tokens": 87260
+  },
+  {
+    "timestamp": "2026-12-07 08:43:31",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2688,
+    "completion_tokens": 58,
+    "total_tokens": 2746,
+    "session_provider_total_tokens": 90006
+  },
+  {
+    "timestamp": "2026-12-07 08:43:55",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 5275,
+    "completion_tokens": 59,
+    "total_tokens": 5334,
+    "session_provider_total_tokens": 95340
   }
 ]
