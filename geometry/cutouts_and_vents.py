@@ -19,8 +19,8 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
     """Carves a through-hole or recessed pocket representing a cutout with sharper edges."""
     hx, hy, hz = size.x * 0.5, size.y * 0.5, size.z * 0.5
     
-    # Sharper depth factor for aesthetic cutouts
-    depth_factor = 1.2 # Artırıldı: Daha keskin hava girişi
+    # Artırılmış derinlik ve keskinlik faktörü
+    depth_factor = 1.5 
     
     for v in bm.verts:
         if (center_pos.x - hx <= v.co.x <= center_pos.x + hx and
@@ -29,14 +29,14 @@ def _create_cutout(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feat
             
             # Daha agresif ve keskin kenarlı hava kanalları
             if abs(center_pos.x) > 0.01:
-                push_dir = -1.2 if v.co.x > 0 else 1.2
+                push_dir = -1.5 if v.co.x > 0 else 1.5
                 v.co.x += push_dir * size.z * depth_factor
             elif center_pos.y > 0.2:
-                v.co.y -= size.z * (depth_factor + 0.2)
+                v.co.y -= size.z * (depth_factor + 0.5)
             elif center_pos.y < -0.2:
-                v.co.y += size.z * (depth_factor + 0.2)
+                v.co.y += size.z * (depth_factor + 0.5)
             else:
-                v.co.z -= size.z * depth_factor * 0.5
+                v.co.z -= size.z * depth_factor * 0.8
 
 def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, feature_type: str) -> None:
     """Creates a clean, sharp-edged surface indentation for aerodynamic lines."""
@@ -47,14 +47,14 @@ def _create_visual_recess(bm: bmesh.types.BMesh, center_pos: Vector, size: Vecto
             center_pos.y - hy <= v.co.y <= center_pos.y + hy and
             center_pos.z - hz <= v.co.z <= center_pos.z + hz):
             
-            # Sharper, more defined panel lines
+            # Aerodinamik yan hatlar için daha keskin geçişler
             if abs(center_pos.x) > 0.01:
-                push_dir = -0.8 if v.co.x > 0 else 0.8
-                v.co.x += push_dir * size.z * 0.25
+                push_dir = -1.2 if v.co.x > 0 else 1.2
+                v.co.x += push_dir * size.z * 0.4
             elif abs(center_pos.y) > 0.2:
-                v.co.y -= 0.012 if center_pos.y > 0 else -0.012
+                v.co.y -= 0.02 if center_pos.y > 0 else -0.02
             else:
-                v.co.z -= 0.015
+                v.co.z -= 0.025
 
 def validate_and_clean_geometry(bm: bmesh.types.BMesh) -> None:
     """
