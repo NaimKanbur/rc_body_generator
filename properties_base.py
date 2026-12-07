@@ -150,6 +150,52 @@ class UltraSportProperties(bpy.types.PropertyGroup):
     roof_rails_enabled: bpy.props.BoolProperty(name="Tavan Portbagaj Rayları (SUV/Pickup)", default=True)
     roof_rack_crossbars: bpy.props.BoolProperty(name="Portbagaj Enine Barlar", default=True)
     
+    # 5) Ön Tampon Hava Girişleri (Front Bumper Air Intakes)
+    front_bumper_air_intake_style: bpy.props.EnumProperty(
+        name="Ön Tampon Hava Girişi Stili",
+        items=[
+            ('NONE', "Yok", "Hava girişi yok"),
+            ('DUAL_CIRCULAR', "Çift Yuvarlak", "Simetrik çift yuvarlak hava kanalı"),
+            ('QUAD_SLOT', "Dörtlü Slot", "Dörtgen slotlu agresif hava girişi"),
+            ('HONEYCOMB_MESH', "Petek Mesh", "Petek desenli aerodinamik mesh"),
+            ('NACA_DUCT', "NACA Kanalı", "NACA profilli düşük sürüklü hava girişi"),
+        ],
+        default='DUAL_CIRCULAR'
+    )
+    front_bumper_air_intake_mode: bpy.props.EnumProperty(
+        name="Ön Tampon Hava Girişi Modu",
+        items=[('CUTOUT', "Kesim / Delikli", "Şasideye delik açar"), ('VISUAL_ONLY', "Görsel / Kabartma", "Yüzey üstü kabartma")],
+        default='VISUAL_ONLY'
+    )
+    front_bumper_air_intake_size_cm: bpy.props.FloatProperty(
+        name="Hava Girişi Boyutu (mm)",
+        default=35.0, min=10.0, max=100.0,
+        description="Ön tampon hava girişlerinin genişliği/yüksekliği"
+    )
+
+    # 6) Yan Gövde Aerodinamik Hatları (Side Body Aero Lines)
+    side_body_aero_line_style: bpy.props.EnumProperty(
+        name="Yan Gövde Aero Hat Stili",
+        items=[
+            ('NONE', "Yok", "Yan hat yok"),
+            ('SHARP_CHARACTER_LINE', "Keskin Karakter Hattı", "Gövde boyunca keskin aerodinamik hat"),
+            ('DUAL_SIDE_SCOOPS', "Çift Yan Scoop", "Ön ve arka karga çift hava kanalı"),
+            ('AIR_CURTAIN_CHANNEL', "Air Curtain Kanalı", "Tekerlek önü hava pardi kanalı"),
+            ('SIDE_SKIRT_VENTS', "Yan Etek Delikleri", "Yan etek boyunca havalandırma delikleri"),
+        ],
+        default='SHARP_CHARACTER_LINE'
+    )
+    side_body_aero_line_mode: bpy.props.EnumProperty(
+        name="Yan Gövde Aero Hat Modu",
+        items=[('CUTOUT', "Kesim / Oyuk", "Gövdeye delik/oyuk açar"), ('VISUAL_ONLY', "Görsel / Kabartma", "Yüzey üstü keskin kabartma")],
+        default='VISUAL_ONLY'
+    )
+    side_body_aero_line_depth_cm: bpy.props.FloatProperty(
+        name="Aero Hat Derinliği (mm)",
+        default=8.0, min=2.0, max=25.0,
+        description="Yan gövde aerodinamik hatlarının derinliği"
+    )
+
     sensor_cutout_type: bpy.props.EnumProperty(name="Sensor Mount", items=[('NONE', "None", ""), ('HCSR04_ULTRASONIC', "Ultrasonic", ""), ('CAMERA_LENS', "Camera Lens", ""), ('CUSTOM_RECT', "Rectangular", "")], default='HCSR04_ULTRASONIC')
     chassis_mount_type: bpy.props.EnumProperty(name="Chassis Mount", items=[('NONE', "None", ""), ('BODY_POSTS', "Body Posts", ""), ('MAGNET_POCKETS', "Magnets", ""), ('SNAP_TABS', "Snap Tabs", "")], default='MAGNET_POCKETS')
 

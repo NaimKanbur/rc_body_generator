@@ -1,6 +1,7 @@
 import bmesh
 import math
 from mathutils import Vector
+from ..utils.units import cm_to_m
 
 def apply_feature(bm: bmesh.types.BMesh, center_pos: Vector, size: Vector, mode: str, feature_type: str = 'VENT') -> None:
     """
@@ -64,3 +65,116 @@ def validate_and_clean_geometry(bm: bmesh.types.BMesh) -> None:
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0001)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+
+def apply_front_bumper_air_intakes(bm: bmesh.types.BMesh, props, layout_meta: dict) -> None:
+    """
+    Ön tampon hava girişlerini (Front Bumper Air Intakes) keskin ve estetik bir şekilde ekler.
+    - DUAL_CIRCULAR: Simetrik çift yuvarlak hava kanalı
+    - QUAD_SLOT: Dörtgen slotlu agresif hava girişi
+    - HONEYCOMB_MESH: Petek mesh deseni
+    - NACA_DUCT: NACA profilli düşük sürüklü hava girişi
+    """
+    if props.front_bumper_air_intake_style == 'NONE':
+        return
+
+    width = layout_meta['half_w'] * 2.0
+    height = cm_to_m(props.height_cm)
+    front_bumper_y = layout_meta['front_bumper_y']
+    z_bottom = layout_meta['z_bottom']
+
+    # Hava girişleri, ön bumper bölgesinde (front_bumper_y) gövdenin yan tarafında yer alır
+    intake_z = z_bottom + height * 0.55
+    intake_y = front_bumper_y
+
+    style = props.front_bumper_air_intake_style
+    mode = props.front_bumper_air_intake_mode
+    size_cm = props.front_bumper_air_intake_size_cm
+    size_m = cm_to_m(size_cm)
+
+    if style == 'DUAL_CIRCULAR':
+        for x_sign in (-1, 1):
+            x_pos = x_sign * (width * 0.38)
+            apply_feature(bm, Vector((x_pos, intake_y, intake_z)),
+                          Vector((size_m * 0.5, size_m * 0.5, size_m * 0.8)), mode, 'BUMPER_AIR_INTAKE')
+
+    elif style == 'QUAD_SLOT':
+        slot_positions = [
+            (width * -0.33, intake_y, intake_z),
+            (width * -0.11, intake_y, intake_z),
+            (width * 0.11, intake_y, intake_z),
+            (width * 0.33, intake_y, intake_z)
+        ]
+        for pos in slot_positions:
+            apply_feature(bm, Vector(pos), Vector((size_m * 0.25, size_m * 0.1, size_m * 0.8)), mode, 'BUMPER_SLOT')
+
+    elif style == 'HONEYCOMB_MESH':
+        cell_size = size_m * 0.3
+        rows_cols = 3
+        start_x = -width * 0.32
+        for row in range(rows_cols):
+            for col in range(rows_cols):
+                x_pos = start_x + col * cell_size * 1.1
+                z_variation = (row - 1) * cell_size * 0.4
+                apply_feature(bm, Vector((x_pos, intake_y, intake_z + z_variation)),
+                              Vector((cell_size * 0.9, cell_size * 0.9, cell_size * 1.2)), mode, 'BUMPER_HONEYCOMB')
+
+    elif style == 'NACA_DUCT':
+        naca_length = width * 0.6
+        naca_width = size_m * 0.2
+        naca_depth = size_m * 0.6
+        center_x = 0.0
+        apply_feature(bm, Vector((center_x - naca_length * 0.25, intake_y, intake_z)),
+                      Vector((naca_length, naca_width, naca_depth)), mode, 'NACA_DUCT')
+
+
+def apply_side_body_aero_lines(bm: bmesh.types.BMesh, props, layout_meta: dict) -> None:
+    """
+    Yan gövde aerodinamik hatlarını (Side Body Aero Lines) keskin ve estetik bir şekilde ekler.
+    - SHARP_CHARACTER_LINE: Gövde boyunca keskin karakter hattı
+    - DUAL_SIDE_SCOOPS: Ön ve arka karga çift scoop kanalları
+    - AIR_CURTAIN_CHANNEL: Tekerlek önü hava pardi kanalı
+    - SIDE_SKIRT_VENTS: Yan etek delikleri
+    """
+    if props.side_body_aero_line_style == 'NONE':
+        return
+
+    width = layout_meta['half_w'] * 2.0
+    height = cm_to_m(props.height_cm)
+    z_bottom = layout_meta['z_bottom']
+    front_axle_y = layout_meta['front_axle_y']
+    rear_axle_y = layout_meta['rear_axle_y']
+
+    line_depth = cm_to_m(props.side_body_aero_line_depth_cm)
+    style = props.side_body_aero_line_style
+
+    if style == 'SHARP_CHARACTER_LINE':
+        for x_sign in (-1, 1):
+            x_pos = x_sign * layout_meta['half_w']
+            apply_feature(bm, Vector((x_pos, rear_axle_y + 0.02, z_bottom + height * 0.3)),
+                          Vector((line_depth * 1.5, front_axle_y - rear_axle_y - 0.04, line_depth * 0.8)), 'VISUAL_ONLY', 'SHARP_CHARACTER_LINE')
+
+    elif style == 'DUAL_SIDE_SCOOPS':
+        scoop_z = z_bottom + height * 0.45
+        apply_feature(bm, Vector((-width * 0.35, front_axle_y - 0.02, scoop_z)),
+                      Vector((width * 0.55, 0.06, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_FRONT')
+        apply_feature(bm, Vector((-width * 0.35, rear_axle_y + 0.02, scoop_z)),
+                      Vector((width * 0.55, 0.06, scoop_z - z_bottom)), 'VISUAL_ONLY', 'SIDE_SCOOP_REAR')
+
+    elif style == 'AIR_CURTAIN_CHANNEL':
+        channel_z = z_bottom + height * 0.25
+        for x_sign in (-1, 1):
+            x_pos = x_sign * (layout_meta['half_w'] * 0.85)
+            apply_feature(bm, Vector((x_pos, rear_axle_y + 0.03, channel_z)),
+                          Vector((line_depth * 1.2, front_axle_y - rear_axle_y - 0.06, line_depth * 0.6)), 'VISUAL_ONLY', 'AIR_CURTAIN_CHANNEL')
+
+    elif style == 'SIDE_SKIRT_VENTS':
+        vent_z = z_bottom + height * 0.35
+        vent_spacing = cm_to_m(1.5)
+        vent_count = int((front_axle_y - rear_axle_y) / vent_spacing)
+        for i in range(vent_count):
+            vent_y = rear_axle_y + (i + 1) * vent_spacing
+            for x_sign in (-1, 1):
+                x_pos = x_sign * (layout_meta['half_w'] * 0.9)
+                apply_feature(bm, Vector((x_pos, vent_y, vent_z)),
+                              Vector((line_depth * 0.5, vent_spacing * 0.4, line_depth * 0.3)), 'CUTOUT', 'SIDE_SKIRT_VENT')
