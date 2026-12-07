@@ -56,7 +56,7 @@ def apply_print_preparation(context, obj: bpy.types.Object, props) -> None:
     
     def create_part(is_front):
         bm_part = bm.copy()
-        to_del = [v for v in bm_part.verts if (v.co.y < mid_y) if is_front else (v.co.y > mid_y)]
+        to_del = [v for v in bm_part.verts if (v.co.y < mid_y if is_front else v.co.y > mid_y)]
         bmesh.ops.delete(bm_part, geom=to_del, context='VERTS')
         
         edges_to_fill = [e for e in bm_part.edges if e.is_boundary]

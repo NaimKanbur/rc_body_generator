@@ -581,5 +581,55 @@
     "candidates_token_count": 22,
     "total_tokens": 9740,
     "session_key_total_tokens": 31633
+  },
+  {
+    "timestamp": "2026-12-07 08:27:12",
+    "task_title": "Canlı Doğrulama Testi",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 750,
+    "completion_tokens": 29,
+    "total_tokens": 779,
+    "session_provider_total_tokens": 779
+  },
+  {
+    "timestamp": "2026-12-07 08:27:12",
+    "task_title": "Canlı Doğrulama Testi",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 810,
+    "completion_tokens": 27,
+    "total_tokens": 837,
+    "session_provider_total_tokens": 1616
+  },
+  {
+    "timestamp": "2026-12-07 08:27:13",
+    "task_title": "Canlı Doğrulama Testi",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 966,
+    "completion_tokens": 111,
+    "total_tokens": 1077,
+    "session_provider_total_tokens": 2693
+  },
+  {
+    "timestamp": "2026-12-07 08:27:13",
+    "task_title": "Canlı Doğrulama Testi",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 1232,
+    "completion_tokens": 55,
+    "total_tokens": 1287,
+    "session_provider_total_tokens": 3980
+  },
+  {
+    "timestamp": "2026-12-07 08:27:15",
+    "task_title": "Canlı Doğrulama Testi",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 1793,
+    "completion_tokens": 776,
+    "total_tokens": 2569,
+    "session_provider_total_tokens": 6549
   }
 ]
