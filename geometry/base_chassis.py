@@ -61,24 +61,28 @@ def generate_rc_body(context, props) -> bpy.types.Object:
     wheel_dia = cm_to_m(props.wheel_diameter_cm)
     wheel_width = cm_to_m(props.wheel_width_cm)
     wheelbase = cm_to_m(props.wheelbase_cm)
-    half_w = layout_meta['half_w'] + cm_to_m(2.0)
+    
+    # Track width'i props'tan al (Görsel tutarsızlığı gidermek için)
+    front_track = cm_to_m(props.front_track_width_cm) * 0.5
+    rear_track = cm_to_m(props.rear_track_width_cm) * 0.5
+    
     z_wheel = layout_meta['z_bottom'] + wheel_dia * 0.5
     
     rear_y = layout_meta['rear_axle_y']
     front_y = layout_meta['front_axle_y']
     
     wheel_specs = [
-        ("RC_Wheel_RL", (-half_w, rear_y, z_wheel)),
-        ("RC_Wheel_RR", (half_w, rear_y, z_wheel)),
-        ("RC_Wheel_FL", (-half_w, front_y, z_wheel)),
-        ("RC_Wheel_FR", (half_w, front_y, z_wheel))
+        ("RC_Wheel_RL", (-rear_track, rear_y, z_wheel)),
+        ("RC_Wheel_RR", (rear_track, rear_y, z_wheel)),
+        ("RC_Wheel_FL", (-front_track, front_y, z_wheel)),
+        ("RC_Wheel_FR", (front_track, front_y, z_wheel))
     ]
     
     if props.wheel_count == '6':
         mid_y = (rear_y + front_y) * 0.5
         wheel_specs.extend([
-            ("RC_Wheel_ML", (-half_w, mid_y, z_wheel)),
-            ("RC_Wheel_MR", (half_w, mid_y, z_wheel))
+            ("RC_Wheel_ML", (-rear_track, mid_y, z_wheel)),
+            ("RC_Wheel_MR", (rear_track, mid_y, z_wheel))
         ])
         
     for w_name, w_loc in wheel_specs:

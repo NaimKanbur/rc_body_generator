@@ -31,11 +31,18 @@ def _create_wheel_arch_cutout(bm: bmesh.types.BMesh, y_center: float, radius: fl
         # Çamurluk ağzı bölgesi
         if radius * 0.8 < dist < radius * 1.3:
             # Flare miktarı (dışa doğru)
-            flare_factor = 0.03 * (1.0 - abs(dist - radius) / (radius * 0.5))
-            v.co.x += flare_factor if v.co.x > 0 else -flare_factor
+            flare_factor = 0.04 * (1.0 - abs(dist - radius) / (radius * 0.5))
+            # Simetriyi korumak için x yönünde dışa it
+            if v.co.x > 0:
+                v.co.x = half_w + flare_factor
+            else:
+                v.co.x = -half_w - flare_factor
         
         # Kesim bölgesi (içeri çek)
         elif dist <= radius * 0.8:
-            v.co.x *= 0.7
+            if v.co.x > 0:
+                v.co.x = half_w * 0.8
+            else:
+                v.co.x = -half_w * 0.8
             
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
