@@ -331,3 +331,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 10:49:53] Görev: Görev 1 — Sahne Temizliği & 19-İstasyonlu Simetrik Hypercar Gövde Omurgası
+- **Durum:** BAŞARISIZ
+- **Model:** qwen/qwen3.8-27b (API Key #0)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
