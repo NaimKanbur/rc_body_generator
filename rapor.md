@@ -286,3 +286,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 5 denemede sıkı doğrulama/Visual QA geçilemedi.
 ```
+
+
+## [2026-12-07 08:36:44] Görev: Görev 17 - Aerodinamik Hava Kanalları ve Detay Optimizasyonu
+- **Durum:** BAŞARISIZ
+- **Model:** openrouter/free (API Key #0)
+- **Detay:**
+```text
+5 denemede sıkı doğrulama/Visual QA geçilemedi.
+```
