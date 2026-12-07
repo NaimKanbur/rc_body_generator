@@ -1,6 +1,7 @@
 import bpy
 import bmesh
-from mathutils import Vector, BVHTree
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from ..utils.units import cm_to_m
 
 def verify_accessory_contact(body_obj: bpy.types.Object, accessory_obj: bpy.types.Object, threshold: float = 0.001) -> bool:

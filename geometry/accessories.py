@@ -1,7 +1,8 @@
 import bmesh
 import math
 import mathutils
-from mathutils import Vector, BVHTree
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from ..utils.units import cm_to_m
 from .cutouts_and_vents import apply_feature
 

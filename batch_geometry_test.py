@@ -3,13 +3,14 @@ import bmesh
 import sys
 import os
 
-# Add current dir to path
+# Add current dir to path (kept for legacy scripts, but not needed for package imports)
 sys.path.append(os.getcwd())
 
-from geometry.base_chassis import generate_rc_body
-from geometry.validator import validate_body_geometry
-from geometry.print_prep import verify_accessory_contact
-from properties import RCBodyProperties
+# Relative imports within the addon package
+from .geometry.base_chassis import generate_rc_body
+from .geometry.validator import validate_body_geometry
+from .geometry.print_prep import verify_accessory_contact
+from .properties import RCBodyProperties
 
 styles = ['BUGGY', 'DAILY', 'MUSCLE', 'OFFROAD', 'PICKUP', 'SPORTY', 'SUV', 'ULTRASPORT']
 

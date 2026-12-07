@@ -1451,5 +1451,55 @@
     "completion_tokens": 58,
     "total_tokens": 4598,
     "session_provider_total_tokens": 39177
+  },
+  {
+    "timestamp": "2026-12-07 10:50:48",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_tokens": 2343,
+    "completion_tokens": 58,
+    "total_tokens": 2401,
+    "session_provider_total_tokens": 85029
+  },
+  {
+    "timestamp": "2026-12-07 10:50:50",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 3588,
+    "completion_tokens": 498,
+    "total_tokens": 4086,
+    "session_provider_total_tokens": 89115
+  },
+  {
+    "timestamp": "2026-12-07 10:50:57",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4368,
+    "completion_tokens": 281,
+    "total_tokens": 4649,
+    "session_provider_total_tokens": 93764
+  },
+  {
+    "timestamp": "2026-12-07 10:51:33",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4669,
+    "completion_tokens": 297,
+    "total_tokens": 4966,
+    "session_provider_total_tokens": 98730
+  },
+  {
+    "timestamp": "2026-12-07 10:52:12",
+    "task_title": "Genel Gorev",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4997,
+    "completion_tokens": 31,
+    "total_tokens": 5028,
+    "session_provider_total_tokens": 103758
   }
 ]
