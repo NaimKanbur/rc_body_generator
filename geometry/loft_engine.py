@@ -1,7 +1,7 @@
 import bmesh
 import math
 from mathutils import Vector
-from rc_body_generator.utils.units import cm_to_m
+from ..utils.units import cm_to_m
 
 def build_loft_rc_body(bm: bmesh.types.BMesh, props) -> dict:
     """
@@ -26,7 +26,7 @@ def build_loft_rc_body(bm: bmesh.types.BMesh, props) -> dict:
     front_bumper_y = front_axle_y + front_overhang
     rear_bumper_y = rear_axle_y - rear_overhang
     
-    num_stations = 32 # Daha yüksek çözünürlük
+    num_stations = 19  # 19 istasyonlu yarım-kesit loft tablosu
     y_coords = [rear_bumper_y + (i / (num_stations - 1)) * (front_bumper_y - rear_bumper_y) for i in range(num_stations)]
     
     ring_verts = []

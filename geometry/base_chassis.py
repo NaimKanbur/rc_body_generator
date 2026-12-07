@@ -1,29 +1,30 @@
 import bpy
 import bmesh
-import sys
-import os
 
-# Add parent directory to path to allow absolute imports
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from utils.units import cm_to_m
-from geometry.loft_engine import build_loft_rc_body
-from geometry.styles.suv import build_suv_profile
-from geometry.styles.offroad import build_offroad_profile
-from geometry.styles.sporty import build_sporty_profile
-from geometry.styles.daily import build_daily_profile
-from geometry.styles.ultrasport import build_ultrasport_profile
-from geometry.styles.pickup import build_pickup_profile
-from geometry.styles.muscle import build_muscle_profile
-from geometry.styles.buggy import build_buggy_profile
-from geometry.wheel_layout import apply_wheel_arch_and_layout
-from geometry.accessories import apply_universal_accessories
+# Relative imports – keep the modular package structure intact
+from ..utils.units import cm_to_m
+from .loft_engine import build_loft_rc_body
+from .styles.suv import build_suv_profile
+from .styles.offroad import build_offroad_profile
+from .styles.sporty import build_sporty_profile
+from .styles.daily import build_daily_profile
+from .styles.ultrasport import build_ultrasport_profile
+from .styles.pickup import build_pickup_profile
+from .styles.muscle import build_muscle_profile
+from .styles.buggy import build_buggy_profile
+from .wheel_layout import apply_wheel_arch_and_layout
+from .accessories import apply_universal_accessories
 
 def generate_rc_body(context, props) -> bpy.types.Object:
     """
     Kesit Tabanlı Lofting RC Kep Motorunu ve Tekerlek Üreticisini çalıştırır.
     Sahnede gerçek RC kep kabuğu, 4/6 adet silindirik tekerlek ve sıfır boşluklu aksesuarlar üretir.
     """
+    # Varsayılan Cube nesnesini temizle (eğer sahnede varsa)
+    default_cube = bpy.data.objects.get("Cube")
+    if default_cube:
+        bpy.data.objects.remove(default_cube, do_unlink=True)
+    
     collection_name = "RC_Body_Output"
     
     coll = bpy.data.collections.get(collection_name)
@@ -49,7 +50,12 @@ def generate_rc_body(context, props) -> bpy.types.Object:
     # 3. Evrensel Aksesuarları Ekle
     apply_universal_accessories(bm, props, layout_meta)
     
-    # 4. 3D Baskı İçin Et Kalınlığı (Solidify)
+    # 4. Kenar Çevreleri (Crease) - Kesit kenarlarını keskin tut
+    all_edges = [e for e in bm.edges]
+    if all_edges:
+        bmesh.ops.edge_crease(bm, edges=all_edges, crease=1.0)
+    
+    # 5. 3D Baskı İçin Et Kalınlığı (Solidify)
     wall_thickness = cm_to_m(props.wall_thickness_cm)
     geom_faces = list(bm.faces)
     bmesh.ops.solidify(bm, geom=geom_faces, thickness=-wall_thickness)
@@ -62,6 +68,15 @@ def generate_rc_body(context, props) -> bpy.types.Object:
     
     for p in mesh.polygons:
         p.use_smooth = True
+    
+    # 6. Modifiers: Subsurf ve Mirror (X ekseni)
+    subsurf_mod = obj.modifiers.new(name="Subsurf", type='SUBSURF')
+    subsurf_mod.levels = 2
+    subsurf_mod.render_levels = 2
+    
+    mirror_mod = obj.modifiers.new(name="Mirror", type='MIRROR')
+    mirror_mod.use_axis = (True, False, False)
+    mirror_mod.use_bisect_axis = (True, False, False)
         
     # 5. 4 veya 6 Adet Silindirik Lastik/Jant Önizleme Mesh'i Üret (RC_Wheel_FL, FR, RL, RR)
     wheel_dia = cm_to_m(props.wheel_diameter_cm)
