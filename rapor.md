@@ -205,3 +205,12 @@ batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```text
 batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
 ```
+
+
+## [2026-12-07 07:38:15] Görev: Görev 8 - Çarpışma ve Kalıp Ayrım Tolerans İyileştirmesi
+- **Durum:** ONAYLANDI & KİLİTLENDİ
+- **Model:** gemini-3.5-flash-lite (API Key #3)
+- **Detay:**
+```text
+batch_geometry_test ve Visual QA PASS onayı aldı, locked=true.
+```
